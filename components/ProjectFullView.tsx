@@ -228,6 +228,17 @@ export function ProjectFullView({ project, tintColor }: ProjectFullViewProps) {
                 <p className="max-w-[65ch] text-base leading-relaxed text-[var(--color-text-invert-muted)]">
                   {section.body}
                 </p>
+                {section.href ? (
+                  <a
+                    href={section.href}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="w-fit text-sm uppercase tracking-[0.24em] text-[var(--color-text-invert)] underline decoration-[var(--project-tint)] underline-offset-4"
+                    style={{ fontFamily: "var(--font-mono)" }}
+                  >
+                    {section.hrefLabel ?? "visit"} ↗
+                  </a>
+                ) : null}
                 <div className={`grid items-start gap-6 ${(section.media?.length ?? 0) > 1 ? "sm:grid-cols-2" : ""}`}>
                   {section.media?.map((item) => item.src ? (
                     <figure key={item.label} className="space-y-3">
