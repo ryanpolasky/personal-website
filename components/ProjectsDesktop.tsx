@@ -25,6 +25,10 @@ const letterPositions = [
 ];
 
 const objects: Record<string, { src: string; alt: string }> = {
+  "felt-arcana": {
+    src: "/assets/project-objects/felt-arcana.png",
+    alt: "Felt Arcana crescent moon ball",
+  },
   wellspring: {
     src: "/assets/project-objects/wizard.png",
     alt: "Wellspring wizard sprite",
@@ -60,6 +64,8 @@ const objects: Record<string, { src: string; alt: string }> = {
 };
 
 const descriptions: Record<string, string> = {
+  "felt-arcana":
+    "Nine-ball for wizards: pot balls, cast spells and survive the ritual, with up to four players.",
   wellspring:
     "A pixel roguelike down a well, where every midair jump casts a spell straight down.",
   marralhinha:

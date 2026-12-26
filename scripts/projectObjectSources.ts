@@ -193,6 +193,23 @@ export async function buildProjectObject(id: string, bendTolerance = id === "mar
     glass.position.set(1, -0.4, 0.5);
     root.add(glass);
     root.rotation.set(-0.12, -0.35, -0.12);
+  } else if (id === "felt-arcana") {
+    const response = await fetch("/assets/project-objects/felt-arcana-voxels.json");
+    if (!response.ok) throw new Error("Felt Arcana artwork unavailable");
+    const pixels = (await response.json()) as [number, number, string][];
+    const voxels = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(0.25, 0.25, 0.6),
+      material("white", 0.1, 0.5),
+      pixels.length,
+    );
+    const matrix = new THREE.Matrix4();
+    const color = new THREE.Color();
+    pixels.forEach(([x, y, hex], i) => {
+      voxels.setMatrixAt(i, matrix.makeTranslation((x - 7.5) * 0.25, (7.5 - y) * 0.25, 0));
+      voxels.setColorAt(i, color.set(hex));
+    });
+    root.add(voxels);
+    root.rotation.set(-0.1, -0.32, 0.08);
   } else if (id === "wellspring") {
     const response = await fetch("/assets/project-objects/wellspring-voxels.json");
     if (!response.ok) throw new Error("Wizard artwork unavailable");
