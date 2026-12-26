@@ -192,6 +192,35 @@ export function bakeProjectObject(root: THREE.Group, bendTolerance = 0) {
   return baked;
 }
 
+// Felt Arcana's 9 ball: a flat-shaded scrying glass drawn in screen space, so the 9 faces the viewer from any angle.
+export const SCRYING_ORB = "scrying-orb";
+
+function drawScryingOrb(shader: { fragmentShader: string }) {
+  shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>", `
+    {
+      vec3 n = normalize(vNormal), eye = normalize(vViewPosition);
+      vec3 right = normalize(cross(vec3(0., 1., 0.), eye));
+      vec2 p = vec2(dot(n, right), dot(n, cross(eye, right)));
+      float r = length(p);
+      vec3 c = vec3(112., 68., 70.);
+      c = mix(c, vec3(78., 48., 60.), .8 * smoothstep(.5, .2, length(p - vec2(-.3, .25))));
+      c = mix(c, vec3(158., 152., 172.), smoothstep(.33, .88, p.y) * smoothstep(.35, .82, r));
+      c = mix(c, vec3(40., 22., 28.), .45 * smoothstep(.72, .92, r));
+      c = mix(c, vec3(247., 226., 178.), (1. - smoothstep(.012, .045, abs(length(p + vec2(.035, .08)) - .78))) * smoothstep(.23, .87, -p.y));
+      vec2 pane = mat2(.82, -.57, .57, .82) * (p - vec2(-.46, .56));
+      vec2 edges = smoothstep(vec2(0.), vec2(.035), vec2(.23, .104) - abs(pane));
+      c = mix(c, vec3(250., 250., 246.), edges.x * edges.y * smoothstep(.014, .036, abs(pane.x + .042)));
+      c = mix(c, vec3(240., 242., 250.), 1. - smoothstep(.045, .069, length(p - vec2(.56, .48))));
+      vec2 mark = vec2(p.x, p.y - .15);
+      float rune = min(abs(length(mark) - .23), length(mark - vec2(.20, -.08) - vec2(-.24, -.49) * clamp(dot(mark - vec2(.20, -.08), vec2(-.24, -.49)) / .2977, 0., 1.)));
+      c = mix(c, vec3(24., 14., 12.), 1. - smoothstep(.072, .118, rune));
+      c = mix(c, vec3(250., 238., 205.), 1. - smoothstep(.058, .083, rune));
+      c = mix(c, vec3(214., 218., 236.), smoothstep(.93, .975, r));
+      outgoingLight = pow(c / 255., vec3(2.2));
+    }
+    #include <opaque_fragment>`);
+}
+
 export function applyProjectTwist(root: THREE.Group) {
   const twist = { value: 0 };
   root.traverse((object) => {
@@ -200,7 +229,9 @@ export function applyProjectTwist(root: THREE.Group) {
     for (const material of materials) {
       if (!(material instanceof THREE.MeshStandardMaterial || material instanceof THREE.MeshBasicMaterial)) continue;
       material.userData.projectTwist = twist;
+      const orb = material.name === SCRYING_ORB;
       material.onBeforeCompile = (shader) => {
+        if (orb) drawScryingOrb(shader);
         shader.uniforms.uProjectTwist = twist;
         shader.vertexShader = `uniform float uProjectTwist;\n${shader.vertexShader}`
           .replace("#include <beginnormal_vertex>", `#include <beginnormal_vertex>
@@ -212,7 +243,7 @@ export function applyProjectTwist(root: THREE.Group) {
             float positionAngle = position.y * uProjectTwist / 3.0;
             transformed.xz = mat2(cos(positionAngle), -sin(positionAngle), sin(positionAngle), cos(positionAngle)) * position.xz;`);
       };
-      material.customProgramCacheKey = () => "project-object-baked-twist-v1";
+      material.customProgramCacheKey = () => orb ? "project-object-baked-twist-v1-orb" : "project-object-baked-twist-v1";
     }
   });
 }

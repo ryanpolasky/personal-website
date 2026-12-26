@@ -33,6 +33,8 @@ export interface ProjectSection {
   points?: string[];
   media?: ProjectMediaItem[];
   layout?: SectionLayout;
+  href?: string;
+  hrefLabel?: string;
 }
 
 export interface ProjectGithubRepo {
@@ -76,33 +78,65 @@ export const WIDTH_VW: Record<ProjectWidth, number> = {
 
 export const PROJECTS: Project[] = [
   {
-    id: "wellspring",
+    id: "games",
     index: "01.",
-    name: "Wellspring",
-    tagline: "a spell-powered fall down a well.",
-    body: "a tiny pixel roguelike about falling down a well. jump off a ledge and it's a jump; jump in midair and you cast a spell straight down, which clears whatever's below and slows your fall. land or stomp something to refill mana, pick a blessing at the bottom, and keep going. a personal side project, from the sprites to the synth.",
-    role: "solo · personal project",
-    stack: ["TypeScript", "Vite", "Canvas 2D", "Web Audio", "Cloudflare Workers"],
-    href: "https://ws.ryanpolasky.com",
-    hrefLabel: "jump in →",
-    logoSrc: "/assets/projects/wellspring/ws_logo.png",
+    name: "Games",
+    tagline: "three small games, all free in a browser tab.",
+    body: "i make games on the side. so far that's felt arcana, pool where every pot earns a spell; marralhinha, the marble game my family plays; and wellspring, a pixel roguelike about falling down a well. each one is a solo project, from the art to the server, and you can be playing any of them in a few seconds.",
+    role: "solo · personal projects",
+    stack: ["TypeScript", "Three.js", "React", "Canvas 2D", "Node.js", "WebSockets", "Discord SDK"],
+    href: "https://rymade.it/games/",
+    hrefLabel: "see all three →",
     width: "xl",
     introLayout: "landscape",
     media: {
       kind: "image",
       items: [
         {
-          label: "one moment, five palettes",
-          src: "/assets/projects/wellspring/ws_palettes.webp",
-          alt: "The same Wellspring frame rendered in five of the game's palettes",
+          label: "felt arcana · the hall",
+          src: "/assets/projects/felt-arcana/fa_hall.webp",
+          alt: "A pool table mid-game in Felt Arcana's candlelit stone hall, under a stained glass window",
         },
       ],
     },
     sections: [
       {
-        eyebrow: "the spells",
+        eyebrow: "felt arcana",
+        title: "nine-ball for wizards.",
+        body: "up to four wizards share one table in a candlelit hall, and every ball you pot earns a scroll: meteors, gravity wells, a hex for the next shooter, a rewind on a rival's best shot. sink the 9 and someone faces the ritual, a round of wizard roulette. play it in a browser or as a discord activity.",
+        href: "https://feltarcana.app",
+        hrefLabel: "chalk up",
+        layout: "editorial",
+        media: [
+          {
+            label: "the break, then a lap of spells mid-cast",
+            src: "/assets/projects/felt-arcana/fa_table.webp",
+            animatedSrc: "/assets/projects/felt-arcana/fa_spells.mp4",
+            alt: "A nine-ball rack breaking on Felt Arcana's table, then the camera circling while different spells go off",
+          },
+        ],
+      },
+      {
+        eyebrow: "marralhinha",
+        title: "same game. different tables.",
+        body: "my family has been playing marralhinha, a marble game from terceira, açores, for a couple of years. i built an online version so friends could pull up a chair from anywhere: a wooden 3d board, glass marbles, room codes, and bots for the empty seats. games earn marbucks for marbles, boards and dice that never change the odds.",
+        href: "https://marralhinha.app",
+        hrefLabel: "play a round",
+        layout: "editorial",
+        media: [
+          {
+            label: "the board, mid-game",
+            src: "/assets/projects/marralhinha/mar_game.webp",
+            alt: "Marralhinha board mid-game with four players",
+          },
+        ],
+      },
+      {
+        eyebrow: "wellspring",
         title: "your gun is also your parachute.",
-        body: "every cast fires downward and kicks you back up a little, so shooting is how you steer the fall. you start with missile; stomp a bat, frog, jelly or golem to take its spell instead. spread fans out, orbs ricochet off the walls, beam holds a ray under you, boulder plows through everything for three mana.",
+        body: "a tiny pixel roguelike about falling down a well. every spell fires straight down and kicks you back up a little, so shooting is how you steer the fall. stomp a bat, frog, jelly or golem to take its spell, pick a blessing at the bottom, and keep going. every sprite and sound is drawn or synthesized in code.",
+        href: "https://ws.ryanpolasky.com",
+        hrefLabel: "jump in",
         layout: "editorial",
         media: [
           {
@@ -113,89 +147,13 @@ export const PROJECTS: Project[] = [
           },
         ],
       },
-      {
-        eyebrow: "the well",
-        title: "drawn in code, one pixel at a time.",
-        body: "every sprite is hand-authored as palette-index pixel art right in the source, no image files. wells generate from a seed, sound effects are synthesized live with web audio, and the whole game draws to a 160×288 canvas scaled up by whole pixels. swapping one of 33 palettes recolors everything at once.",
-        layout: "editorial",
-        media: [
-          {
-            label: "the title",
-            src: "/assets/projects/wellspring/ws_title.webp",
-            alt: "Wellspring title screen with the wizard standing beside the well",
-          },
-          {
-            label: "mid-fall",
-            src: "/assets/projects/wellspring/ws_fall.webp",
-            alt: "The wizard falling past ledges and enemies deep in a well",
-          },
-        ],
-      },
     ],
-    tintHsl: { h: 353, s: 86, l: 57 },
-    enabled: true,
-  },
-  {
-    id: "marralhinha",
-    index: "02.",
-    name: "Marralhinha",
-    tagline: "same game. different tables.",
-    body: "my family has been playing marralhinha, a marble game from terceira, açores, for a couple of years. i built an online version so friends could pull up a chair from anywhere. a personal side project, from the 3d board to the multiplayer server.",
-    role: "solo · personal project",
-    stack: ["React", "Three.js", "Node.js", "Socket.IO", "Discord SDK"],
-    href: "https://marralhinha.app",
-    slug: "marralhinha",
-    hrefLabel: "play a round →",
-    githubHref: "https://github.com/ryanpolasky/Marralhinha",
-    width: "xl",
-    introLayout: "landscape",
-    media: {
-      kind: "image",
-      items: [
-        {
-          label: "the board",
-          src: "/assets/projects/marralhinha/mar_game.webp",
-          alt: "Marralhinha board mid-game with four players",
-        },
-      ],
-    },
-    sections: [
-      {
-        eyebrow: "the table",
-        title: "a familiar table, from anywhere.",
-        body: "a wooden board, glass marbles, and a shortcut worth arguing over. three.js brings the table to life; a node + socket.io server keeps everyone in sync. share a room code, play with friends, or let bots fill the empty seats.",
-        layout: "editorial",
-        media: [
-          {
-            label: "the classic board · rendered from game source",
-            src: "/assets/projects/marralhinha/mar_board.webp",
-            alt: "Marralhinha's wooden board and marble sets, rendered using the game's actual Three.js components",
-          },
-        ],
-      },
-      {
-        eyebrow: "between rounds",
-        title: "your marbles. your table.",
-        body: "glass, gold leaf, tiny galaxies. games earn marbucks for marbles, boards, and dice that make the table yours, without changing the odds. play in the browser or bring the same game into a discord voice channel.",
-        layout: "editorial",
-        media: [
-          {
-            label: "the marble cabinet · actual in-game materials",
-            src: "/assets/projects/marralhinha/mar_collection.webp",
-            animatedSrc: "/assets/projects/marralhinha/mar_collection_loop.mp4",
-            animatedMobileSrc:
-              "/assets/projects/marralhinha/mar_collection_loop_mobile.mp4",
-            alt: "A showcase of actual Marralhinha marble skins across the game's rarity tiers",
-          },
-        ],
-      },
-    ],
-    tintHsl: { h: 162, s: 55, l: 42 },
+    tintHsl: { h: 258, s: 46, l: 60 },
     enabled: true,
   },
   {
     id: "autopsy",
-    index: "03.",
+    index: "02.",
     name: "Autopsy",
     tagline: "a black box recorder for ai coding agents.",
     body: "coding agents repeat the same mistakes every run. autopsy records every tool call, autopsies the rejected runs into a failure knowledge graph, and injects warnings straight into the next session's system prompt so the agent stops relearning lessons it already paid for. shipped at la hacks 2026 as a team of four.",
@@ -302,7 +260,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "utd-roommates",
-    index: "04.",
+    index: "03.",
     name: "MeteorMate",
     tagline: "ai-driven roommate matching for utd students.",
     body: "lead for an acm utd platform that matches students on habits, lifestyle, and preferences, not just location or price. owned roadmap/task breakdown, shaped the next/react frontend + python/fastapi backend architecture across postgres + firebase, and drove deployment reliability fixes for local and vercel-style environments.",
@@ -414,7 +372,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "rycord",
-    index: "05.",
+    index: "04.",
     name: "rycord",
     tagline: "a cache-first 3d record room built from my discogs collection.",
     body: "in rycord, a kallax-style shelf sits in a cozy bedroom scene, populated by the actual albums in my record collection. each record pulls out of its slot, flips to the back jacket, and shows the tracklist + description in an info panel. APIs only get hit on first grab, then every reload reads from the cache on local disk.",
@@ -476,7 +434,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "nimby",
-    index: "06.",
+    index: "05.",
     name: "NIMBY",
     tagline:
       "a 2D survivor roguelike about a druid fighting capital encroachment.",
@@ -549,7 +507,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "apple-triage",
-    index: "07.",
+    index: "06.",
     name: "LLM Test Triage",
     tagline:
       "end-to-end triage pipeline for 1000+ camera tests: parse, group, classify, file.",
@@ -596,6 +554,21 @@ export const PROJECTS: Project[] = [
       },
     ],
     tintHsl: { h: 285, s: 60, l: 70 },
+    enabled: true,
+  },
+  {
+    id: "apple-nlsql",
+    index: "07.",
+    name: "NL → SQL / NoSQL",
+    tagline: "natural-language query interface for internal data stores.",
+    body: "engineers ask in plain english; the planner generates schema-aware queries against postgres and nosql backends. also migrated the surrounding service from java 11 → jdk 21 and designed its aws/gcp ci/cd workflow. 2024 cupertino internship on the developer tools team.",
+    role: "apple WTE intern",
+    stack: ["Python", "FastAPI", "Postgres"],
+    href: undefined,
+    hrefLabel: "private",
+    width: "wide",
+    media: { kind: "none" },
+    tintHsl: { h: 4, s: 75, l: 60 },
     enabled: true,
   },
   {
