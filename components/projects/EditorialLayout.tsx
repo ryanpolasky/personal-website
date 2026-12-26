@@ -17,6 +17,19 @@ export function EditorialLayout({
         <p className="mt-5 text-[clamp(0.9rem,1.05vw,1.1rem)] leading-relaxed text-[var(--color-text-invert-muted)]">
           {section.body}
         </p>
+        {section.href ? (
+          <a
+            href={section.href}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="mt-6 inline-flex h-[42px] items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-5 text-[12px] uppercase tracking-[0.24em] text-[var(--color-text-invert)] transition-colors hover:border-[var(--project-tint)] hover:bg-white/[0.1]"
+            style={{ fontFamily: "var(--font-mono)" }}
+            data-hoverable
+          >
+            <span>{section.hrefLabel ?? "visit"}</span>
+            <span aria-hidden>↗</span>
+          </a>
+        ) : null}
       </div>
       <div className="min-h-0 space-y-3">
         <MediaFrame

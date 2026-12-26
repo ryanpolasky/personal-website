@@ -1,2 +1,16 @@
 /notes https://ryans-stuff.notion.site/Ryan-s-College-Notes-dbc3fb1e54344066937004ab5cfb8c55 302
 /surprise   /404.html   404
+
+# the three games now share /work/games/; keep their old pages and short links working
+/work/felt-arcana /work/games/ 301
+/work/felt-arcana/ /work/games/ 301
+/work/marralhinha /work/games/ 301
+/work/marralhinha/ /work/games/ 301
+/work/wellspring /work/games/ 301
+/work/wellspring/ /work/games/ 301
+/felt-arcana https://feltarcana.app 302
+/felt-arcana/ https://feltarcana.app 302
+/marralhinha https://marralhinha.app 302
+/marralhinha/ https://marralhinha.app 302
+/wellspring https://ws.ryanpolasky.com 302
+/wellspring/ https://ws.ryanpolasky.com 302

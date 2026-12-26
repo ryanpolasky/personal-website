@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
-import { bakeProjectObject } from "../lib/projectObjectGeometry.js";
+import { bakeProjectObject, SCRYING_ORB } from "../lib/projectObjectGeometry.js";
 
 function material(color: string, metalness = 0.05, roughness = 0.3) {
   return new THREE.MeshStandardMaterial({ color, metalness, roughness });
@@ -38,7 +38,29 @@ function label(text: string, color: string, background: string, textY = 260) {
   return new THREE.MeshStandardMaterial({ map: texture, roughness: 0.35 });
 }
 
+function fit(part: THREE.Group, size: number, position: [number, number, number]) {
+  const holder = new THREE.Group();
+  holder.add(part);
+  holder.updateMatrixWorld(true);
+  const sphere = new THREE.Box3().setFromObject(holder).getBoundingSphere(new THREE.Sphere());
+  part.position.sub(sphere.center);
+  holder.scale.setScalar(size / sphere.radius);
+  holder.position.set(...position);
+  return holder;
+}
+
 export async function buildProjectObject(id: string, bendTolerance = id === "marralhinha" ? 0.002 : 0) {
+  if (id === "games") {
+    const root = new THREE.Group();
+    root.add(fit(await buildRoot("marralhinha"), 2.5, [0, -0.5, 0]));
+    root.add(fit(await buildRoot("felt-arcana"), 1.25, [-1.55, 1.7, 1.1]));
+    root.add(fit(await buildRoot("wellspring"), 1.3, [1.5, 1.65, 1.1]));
+    return bakeProjectObject(root, bendTolerance);
+  }
+  return bakeProjectObject(await buildRoot(id), bendTolerance);
+}
+
+async function buildRoot(id: string) {
   const root = new THREE.Group();
   if (id === "marralhinha") {
     const gltf = await new GLTFLoader()
@@ -193,6 +215,11 @@ export async function buildProjectObject(id: string, bendTolerance = id === "mar
     glass.position.set(1, -0.4, 0.5);
     root.add(glass);
     root.rotation.set(-0.12, -0.35, -0.12);
+  } else if (id === "felt-arcana") {
+    // the glass itself is drawn at runtime by drawScryingOrb, keyed on this material's name
+    const glass = new THREE.MeshStandardMaterial({ color: "#704446", roughness: 1 });
+    glass.name = SCRYING_ORB;
+    add(root, new THREE.SphereGeometry(1, 64, 48), glass);
   } else if (id === "wellspring") {
     const response = await fetch("/assets/project-objects/wellspring-voxels.json");
     if (!response.ok) throw new Error("Wizard artwork unavailable");
@@ -210,7 +237,21 @@ export async function buildProjectObject(id: string, bendTolerance = id === "mar
     });
     root.add(voxels);
     root.rotation.set(-0.08, -0.4, 0.08);
+  } else if (id === "apple-nlsql") {
+    const silver = material("#dce4df", 0.4, 0.32);
+    const edge = material("#607d73", 0.4, 0.3);
+    for (let i = 0; i < 3; i++) {
+      add(root, new THREE.CylinderGeometry(1.65, 1.65, 0.85, 64), silver, [0, -1 + i * 0.95, 0]);
+      add(root, new THREE.TorusGeometry(1.65, 0.04, 8, 64), edge, [0, -1.42 + i * 0.95, 0]).rotation.x = Math.PI / 2;
+    }
+    add(root, new RoundedBoxGeometry(2.25, 1.4, 0.22, 3, 0.1), material("#263c36"), [0.8, -0.7, 1.6]);
+    add(
+      root,
+      new THREE.PlaneGeometry(1.6, 1.1),
+      label(">_", "#a6e0b7", "#263c36"),
+      [0.8, -0.7, 1.72],
+    );
+    root.rotation.set(-0.12, -0.35, -0.12);
   }
-  const baked = bakeProjectObject(root, bendTolerance);
-  return baked;
+  return root;
 }
