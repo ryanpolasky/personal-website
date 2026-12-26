@@ -216,22 +216,29 @@ async function buildRoot(id: string) {
     root.add(glass);
     root.rotation.set(-0.12, -0.35, -0.12);
   } else if (id === "felt-arcana") {
-    const response = await fetch("/assets/project-objects/felt-arcana-voxels.json");
-    if (!response.ok) throw new Error("Felt Arcana artwork unavailable");
-    const pixels = (await response.json()) as [number, number, string][];
-    const voxels = new THREE.InstancedMesh(
-      new THREE.BoxGeometry(0.25, 0.25, 0.6),
-      material("white", 0.1, 0.5),
-      pixels.length,
-    );
-    const matrix = new THREE.Matrix4();
-    const color = new THREE.Color();
-    pixels.forEach(([x, y, hex], i) => {
-      voxels.setMatrixAt(i, matrix.makeTranslation((x - 7.5) * 0.25, (7.5 - y) * 0.25, 0));
-      voxels.setColorAt(i, color.set(hex));
-    });
-    root.add(voxels);
-    root.rotation.set(-0.1, -0.32, 0.08);
+    const canvas = document.createElement("canvas");
+    canvas.width = 1024;
+    canvas.height = 512;
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#f3ecdc";
+    ctx.fillRect(0, 0, 1024, 512);
+    ctx.fillStyle = "#e9b520";
+    ctx.fillRect(0, 128, 1024, 256);
+    for (const x of [256, 768]) {
+      ctx.fillStyle = "#f3ecdc";
+      ctx.beginPath();
+      ctx.arc(x, 256, 78, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#17130f";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "700 120px Georgia, serif";
+      ctx.fillText("9", x, 262);
+    }
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    add(root, new THREE.SphereGeometry(1, 48, 32), new THREE.MeshStandardMaterial({ map: texture, roughness: 0.16, metalness: 0.05 }));
+    root.rotation.set(0.3, -0.25, 0.42);
   } else if (id === "wellspring") {
     const response = await fetch("/assets/project-objects/wellspring-voxels.json");
     if (!response.ok) throw new Error("Wizard artwork unavailable");
