@@ -227,6 +227,17 @@ export function MobileProjectsStack() {
                         <p className="mt-1 text-[13px] leading-[1.3] text-white/85 sm:text-[14px]">
                           {section.title}
                         </p>
+                        {section.href ? (
+                          <a
+                            href={section.href}
+                            target="_blank"
+                            rel="noreferrer noopener"
+                            className="mt-1.5 inline-block text-[10.5px] uppercase tracking-[0.22em] text-white underline decoration-[var(--project-tint)] underline-offset-4"
+                            style={MONO}
+                          >
+                            {section.hrefLabel ?? "visit"} ↗
+                          </a>
+                        ) : null}
                       </div>
                     ))}
                   </div>

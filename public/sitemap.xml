@@ -22,12 +22,7 @@
 
   <!-- project write-ups: the real indexable long-form content -->
   <url>
-    <loc>https://ryanpolasky.com/work/felt-arcana/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://ryanpolasky.com/work/marralhinha/</loc>
+    <loc>https://ryanpolasky.com/work/games/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
