@@ -216,43 +216,42 @@ async function buildRoot(id: string) {
     root.add(glass);
     root.rotation.set(-0.12, -0.35, -0.12);
   } else if (id === "felt-arcana") {
-    // Felt Arcana's 9 ball is a scrying glass: dark smoke, a pale rim, an amber crescent low on the orb
+    // Felt Arcana's 9 ball is a flat-shaded scrying glass drawn in its shader; this bakes the same shapes onto each half of the ball
+    const W = 2048, H = 1024;
     const canvas = document.createElement("canvas");
-    canvas.width = 1024;
-    canvas.height = 512;
+    canvas.width = W;
+    canvas.height = H;
     const ctx = canvas.getContext("2d")!;
-    const smoke = ctx.createLinearGradient(0, 0, 0, 512);
-    smoke.addColorStop(0, "#5b6076");
-    smoke.addColorStop(0.3, "#1c2233");
-    smoke.addColorStop(1, "#06050c");
-    ctx.fillStyle = smoke;
-    ctx.fillRect(0, 0, 1024, 512);
-    ctx.lineCap = "round";
-    ctx.filter = "blur(5px)";
-    for (const x of [256, 768]) {
-      ctx.strokeStyle = "#ffb657";
-      ctx.lineWidth = 16;
-      ctx.beginPath();
-      ctx.arc(x, 235, 150, Math.PI * 0.2, Math.PI * 0.8);
-      ctx.stroke();
+    const image = ctx.createImageData(W, H);
+    const step = (a: number, b: number, x: number) => {
+      const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+      return t * t * (3 - 2 * t);
+    };
+    const paint = (c: number[], to: number[], k: number) => c.forEach((v, n) => (c[n] = v + (to[n] - v) * k));
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const lat = (0.5 - (y + 0.5) / H) * Math.PI, lon = ((x + 0.5) / W) * 2 * Math.PI;
+      const px = -Math.cos(lon) * Math.cos(lat) * Math.sign(Math.sin(lon) || 1), py = Math.sin(lat), r = Math.hypot(px, py);
+      const c = [112, 68, 70];
+      paint(c, [78, 48, 60], step(0.5, 0.2, Math.hypot(px + 0.3, py - 0.25)) * 0.8);
+      paint(c, [158, 152, 172], step(0.33, 0.88, py) * step(0.35, 0.82, r));
+      paint(c, [40, 22, 28], 0.45 * step(0.72, 0.92, r));
+      paint(c, [247, 226, 178], (1 - step(0.012, 0.045, Math.abs(Math.hypot(px + 0.035, py + 0.08) - 0.78))) * step(0.23, 0.87, -py));
+      const ax = 0.82 * (px + 0.46) - 0.57 * (py - 0.56), ay = 0.57 * (px + 0.46) + 0.82 * (py - 0.56);
+      paint(c, [250, 250, 246], step(0, 0.035, 0.23 - Math.abs(ax)) * step(0, 0.035, 0.104 - Math.abs(ay)) * step(0.014, 0.036, Math.abs(ax + 0.042)));
+      paint(c, [240, 242, 250], 1 - step(0.045, 0.069, Math.hypot(px - 0.56, py - 0.48)));
+      const mx = px, my = py - 0.15, t = Math.min(1, Math.max(0, ((mx - 0.2) * -0.24 + (my + 0.08) * -0.49) / 0.2977));
+      const rune = Math.min(Math.abs(Math.hypot(mx, my) - 0.23), Math.hypot(mx - 0.2 + 0.24 * t, my + 0.08 + 0.49 * t));
+      paint(c, [24, 14, 12], 1 - step(0.072, 0.118, rune));
+      paint(c, [250, 238, 205], 1 - step(0.058, 0.083, rune));
+      paint(c, [214, 218, 236], step(0.95, 0.985, r));
+      image.data.set([c[0], c[1], c[2], 255], (y * W + x) * 4);
     }
-    ctx.filter = "none";
-    // the glowing 9 rune inside the glass, same ring and tail as the game's shader
-    for (const x of [256, 768]) for (const [color, width] of [["#06050c", 38], ["#ffb24e", 21]] as const) {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = width;
-      ctx.beginPath();
-      ctx.arc(x, 231, 38, 0, Math.PI * 2);
-      ctx.moveTo(x + 33, 244);
-      ctx.lineTo(x - 7, 325);
-      ctx.stroke();
-    }
+    ctx.putImageData(image, 0, 0);
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
-    add(root, new THREE.SphereGeometry(1, 48, 32), new THREE.MeshPhysicalMaterial({ map: texture, emissive: "#ffffff", emissiveMap: texture, emissiveIntensity: 0.55, roughness: 0.06, metalness: 0.15, clearcoat: 1 }));
-    // inside-out shell: only its far side draws, which reads as the glass's bright edge from any angle
-    add(root, new THREE.SphereGeometry(1.045, 48, 32).scale(-1, 1, 1), new THREE.MeshStandardMaterial({ color: "#000000", emissive: "#d3dcf2", roughness: 1 }));
-    root.rotation.set(0.1, -0.12, 0);
+    add(root, new THREE.SphereGeometry(1, 64, 48), new THREE.MeshStandardMaterial({ color: "#000000", emissive: "#ffffff", emissiveMap: texture, roughness: 1 }));
+    // inside-out shell: only its far side draws, which keeps the pale rim from any angle
+    add(root, new THREE.SphereGeometry(1.012, 64, 48).scale(-1, 1, 1), new THREE.MeshStandardMaterial({ color: "#000000", emissive: "#d6daec", roughness: 1 }));
   } else if (id === "wellspring") {
     const response = await fetch("/assets/project-objects/wellspring-voxels.json");
     if (!response.ok) throw new Error("Wizard artwork unavailable");
