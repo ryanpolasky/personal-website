@@ -148,14 +148,6 @@
   height: 72px;
 }
 
-.project-desktop-object[aria-pressed="true"] .project-desktop-object-slot::after {
-  content: "";
-  position: absolute;
-  inset: 3px;
-  border: 1px dotted var(--pd-line);
-  pointer-events: none;
-}
-
 .project-desktop-art {
   display: block;
   width: 70%;
