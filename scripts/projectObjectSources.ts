@@ -236,12 +236,23 @@ async function buildRoot(id: string) {
       ctx.arc(x, 235, 150, Math.PI * 0.2, Math.PI * 0.8);
       ctx.stroke();
     }
+    ctx.filter = "none";
+    // the glowing 9 rune inside the glass, same ring and tail as the game's shader
+    for (const x of [256, 768]) for (const [color, width] of [["#06050c", 38], ["#ffb24e", 21]] as const) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.arc(x, 231, 38, 0, Math.PI * 2);
+      ctx.moveTo(x + 33, 244);
+      ctx.lineTo(x - 7, 325);
+      ctx.stroke();
+    }
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
     add(root, new THREE.SphereGeometry(1, 48, 32), new THREE.MeshPhysicalMaterial({ map: texture, emissive: "#ffffff", emissiveMap: texture, emissiveIntensity: 0.55, roughness: 0.06, metalness: 0.15, clearcoat: 1 }));
     // inside-out shell: only its far side draws, which reads as the glass's bright edge from any angle
     add(root, new THREE.SphereGeometry(1.045, 48, 32).scale(-1, 1, 1), new THREE.MeshStandardMaterial({ color: "#000000", emissive: "#d3dcf2", roughness: 1 }));
-    root.rotation.set(0.12, -0.3, 0.1);
+    root.rotation.set(0.1, -0.12, 0);
   } else if (id === "wellspring") {
     const response = await fetch("/assets/project-objects/wellspring-voxels.json");
     if (!response.ok) throw new Error("Wizard artwork unavailable");
