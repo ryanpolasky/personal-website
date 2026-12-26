@@ -26,8 +26,8 @@ const letterPositions = [
 
 const objects: Record<string, { src: string; alt: string }> = {
   games: {
-    src: "/assets/project-objects/games.png",
-    alt: "Felt Arcana's 9 ball, Marralhinha's board and Wellspring's wizard",
+    src: "/assets/project-objects/games-orb.png",
+    alt: "Felt Arcana's 9 ball, a scrying orb, Marralhinha's board and Wellspring's wizard",
   },
   autopsy: {
     src: "/assets/project-objects/autopsy.svg",
