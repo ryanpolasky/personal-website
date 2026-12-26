@@ -86,7 +86,6 @@ export const PROJECTS: Project[] = [
     href: "https://feltarcana.app",
     slug: "felt-arcana",
     hrefLabel: "chalk up →",
-    githubHref: "https://github.com/ryanpolasky/feltarcana",
     width: "xl",
     introLayout: "landscape",
     media: {
