@@ -216,29 +216,32 @@ async function buildRoot(id: string) {
     root.add(glass);
     root.rotation.set(-0.12, -0.35, -0.12);
   } else if (id === "felt-arcana") {
+    // Felt Arcana's 9 ball is a scrying glass: dark smoke, a pale rim, an amber crescent low on the orb
     const canvas = document.createElement("canvas");
     canvas.width = 1024;
     canvas.height = 512;
     const ctx = canvas.getContext("2d")!;
-    ctx.fillStyle = "#f3ecdc";
+    const smoke = ctx.createLinearGradient(0, 0, 0, 512);
+    smoke.addColorStop(0, "#5b6076");
+    smoke.addColorStop(0.3, "#1c2233");
+    smoke.addColorStop(1, "#06050c");
+    ctx.fillStyle = smoke;
     ctx.fillRect(0, 0, 1024, 512);
-    ctx.fillStyle = "#e9b520";
-    ctx.fillRect(0, 128, 1024, 256);
+    ctx.lineCap = "round";
+    ctx.filter = "blur(5px)";
     for (const x of [256, 768]) {
-      ctx.fillStyle = "#f3ecdc";
+      ctx.strokeStyle = "#ffb657";
+      ctx.lineWidth = 16;
       ctx.beginPath();
-      ctx.arc(x, 256, 78, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#17130f";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.font = "700 120px Georgia, serif";
-      ctx.fillText("9", x, 262);
+      ctx.arc(x, 235, 150, Math.PI * 0.2, Math.PI * 0.8);
+      ctx.stroke();
     }
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
-    add(root, new THREE.SphereGeometry(1, 48, 32), new THREE.MeshStandardMaterial({ map: texture, roughness: 0.16, metalness: 0.05 }));
-    root.rotation.set(0.3, -0.25, 0.42);
+    add(root, new THREE.SphereGeometry(1, 48, 32), new THREE.MeshPhysicalMaterial({ map: texture, emissive: "#ffffff", emissiveMap: texture, emissiveIntensity: 0.55, roughness: 0.06, metalness: 0.15, clearcoat: 1 }));
+    // inside-out shell: only its far side draws, which reads as the glass's bright edge from any angle
+    add(root, new THREE.SphereGeometry(1.045, 48, 32).scale(-1, 1, 1), new THREE.MeshStandardMaterial({ color: "#000000", emissive: "#d3dcf2", roughness: 1 }));
+    root.rotation.set(0.12, -0.3, 0.1);
   } else if (id === "wellspring") {
     const response = await fetch("/assets/project-objects/wellspring-voxels.json");
     if (!response.ok) throw new Error("Wizard artwork unavailable");
