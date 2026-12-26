@@ -76,8 +76,64 @@ export const WIDTH_VW: Record<ProjectWidth, number> = {
 
 export const PROJECTS: Project[] = [
   {
-    id: "wellspring",
+    id: "felt-arcana",
     index: "01.",
+    name: "Felt Arcana",
+    tagline: "nine-ball for wizards.",
+    body: "pool with spellbooks. up to four wizards share one table in a candlelit hall, and every ball you pot earns a scroll: meteors, gravity wells, a hex for the next shooter, a rewind on a rival's best shot. sink the 9 and someone faces the ritual, a round of wizard roulette. last wizard standing wins.",
+    role: "solo · personal project",
+    stack: ["TypeScript", "Three.js", "GLSL", "Node.js", "WebSockets", "Discord SDK"],
+    href: "https://feltarcana.app",
+    slug: "felt-arcana",
+    hrefLabel: "chalk up →",
+    githubHref: "https://github.com/ryanpolasky/feltarcana",
+    width: "xl",
+    introLayout: "landscape",
+    media: {
+      kind: "image",
+      items: [
+        {
+          label: "the hall",
+          src: "/assets/projects/felt-arcana/fa_hall.webp",
+          alt: "A pool table mid-game in Felt Arcana's candlelit stone hall, under a stained glass window",
+        },
+      ],
+    },
+    sections: [
+      {
+        eyebrow: "the table",
+        title: "real pool, until someone casts.",
+        body: "the physics are the straight part: spin, power, cushions, ball in hand after a foul. the server runs every shot, so all four wizards see the same table. then the scrolls come out. one cast per shot, and a bigger pot earns a stronger spell.",
+        layout: "editorial",
+        media: [
+          {
+            label: "the break, then a lap of spells mid-cast",
+            src: "/assets/projects/felt-arcana/fa_table.webp",
+            animatedSrc: "/assets/projects/felt-arcana/fa_spells.mp4",
+            alt: "A nine-ball rack breaking on Felt Arcana's table, then the camera circling while different spells go off",
+          },
+        ],
+      },
+      {
+        eyebrow: "game night",
+        title: "pull up a stool, from a browser or a call.",
+        body: "open a private table and share a four-letter code, sit down at a public one, or launch it as a discord activity and run up to eight tables in one voice channel. tables survive a server restart mid-match. embers earned by playing buy robes, cues and felts in the loom, and none of it changes the odds.",
+        layout: "editorial",
+        media: [
+          {
+            label: "the front menu",
+            src: "/assets/projects/felt-arcana/fa_menu.webp",
+            alt: "Felt Arcana's main menu beside the pool table, with private table, public table and practice options",
+          },
+        ],
+      },
+    ],
+    tintHsl: { h: 258, s: 46, l: 60 },
+    enabled: true,
+  },
+  {
+    id: "wellspring",
+    index: "02.",
     name: "Wellspring",
     tagline: "a spell-powered fall down a well.",
     body: "a tiny pixel roguelike about falling down a well. jump off a ledge and it's a jump; jump in midair and you cast a spell straight down, which clears whatever's below and slows your fall. land or stomp something to refill mana, pick a blessing at the bottom, and keep going. a personal side project, from the sprites to the synth.",
@@ -137,7 +193,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "marralhinha",
-    index: "02.",
+    index: "03.",
     name: "Marralhinha",
     tagline: "same game. different tables.",
     body: "my family has been playing marralhinha, a marble game from terceira, açores, for a couple of years. i built an online version so friends could pull up a chair from anywhere. a personal side project, from the 3d board to the multiplayer server.",
@@ -195,7 +251,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "autopsy",
-    index: "03.",
+    index: "04.",
     name: "Autopsy",
     tagline: "a black box recorder for ai coding agents.",
     body: "coding agents repeat the same mistakes every run. autopsy records every tool call, autopsies the rejected runs into a failure knowledge graph, and injects warnings straight into the next session's system prompt so the agent stops relearning lessons it already paid for. shipped at la hacks 2026 as a team of four.",
@@ -302,7 +358,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "utd-roommates",
-    index: "04.",
+    index: "05.",
     name: "MeteorMate",
     tagline: "ai-driven roommate matching for utd students.",
     body: "lead for an acm utd platform that matches students on habits, lifestyle, and preferences, not just location or price. owned roadmap/task breakdown, shaped the next/react frontend + python/fastapi backend architecture across postgres + firebase, and drove deployment reliability fixes for local and vercel-style environments.",
@@ -414,7 +470,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "rycord",
-    index: "05.",
+    index: "06.",
     name: "rycord",
     tagline: "a cache-first 3d record room built from my discogs collection.",
     body: "in rycord, a kallax-style shelf sits in a cozy bedroom scene, populated by the actual albums in my record collection. each record pulls out of its slot, flips to the back jacket, and shows the tracklist + description in an info panel. APIs only get hit on first grab, then every reload reads from the cache on local disk.",
@@ -476,7 +532,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "nimby",
-    index: "06.",
+    index: "07.",
     name: "NIMBY",
     tagline:
       "a 2D survivor roguelike about a druid fighting capital encroachment.",
@@ -549,7 +605,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "apple-triage",
-    index: "07.",
+    index: "08.",
     name: "LLM Test Triage",
     tagline:
       "end-to-end triage pipeline for 1000+ camera tests: parse, group, classify, file.",
@@ -600,7 +656,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "readme-ryvamper",
-    index: "08.",
+    index: "09.",
     name: "RyMe.md",
     tagline: "browser-only generator for animated github readme banners.",
     body: "static READMEs are tired and the existing stats-card generators all converge on the same look. RyMe.md is the workspace for designing animated profile banners across seven template families, each rendered and exported entirely in-tab. SVG templates bake CSS @keyframes so banners animate without javascript and play in github's markdown renderer. zero server, zero signup - one file out, drop into your username/username repo, done.",
