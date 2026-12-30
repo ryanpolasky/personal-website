@@ -49,7 +49,7 @@ function fit(part: THREE.Group, size: number, position: [number, number, number]
   return holder;
 }
 
-export async function buildProjectObject(id: string, bendTolerance = id === "marralhinha" ? 0.002 : 0) {
+export async function buildProjectObject(id: string, bendTolerance = id === "marralhinha" ? 0.002 : id === "rycade" ? 0.004 : 0) {
   if (id === "games") {
     const root = new THREE.Group();
     root.add(fit(await buildRoot("marralhinha"), 2.5, [0, -0.5, 0]));
@@ -237,21 +237,245 @@ async function buildRoot(id: string) {
     });
     root.add(voxels);
     root.rotation.set(-0.08, -0.4, 0.08);
-  } else if (id === "apple-nlsql") {
-    const silver = material("#dce4df", 0.4, 0.32);
-    const edge = material("#607d73", 0.4, 0.3);
-    for (let i = 0; i < 3; i++) {
-      add(root, new THREE.CylinderGeometry(1.65, 1.65, 0.85, 64), silver, [0, -1 + i * 0.95, 0]);
-      add(root, new THREE.TorusGeometry(1.65, 0.04, 8, 64), edge, [0, -1.42 + i * 0.95, 0]).rotation.x = Math.PI / 2;
+  } else if (id === "rycade") {
+    const body = material("#1b2544", 0.22, 0.36);
+    const bodyDark = material("#11172b", 0.25, 0.44);
+    const trim = material("#ff8c1a", 0.2, 0.24);
+    const chrome = material("#dce3ee", 0.88, 0.18);
+
+    const profilePts: [number, number][] = [
+      [-0.92, -2.05],
+      [0.84, -2.05],
+      [0.84, -0.47],
+      [1.14, -0.28],
+      [1.14, -0.22],
+      [0.53, -0.12],
+      [0.53, 0.13],
+      [0.28, 1.48],
+      [0.98, 1.56],
+      [0.82, 2.02],
+      [-0.92, 1.88],
+    ];
+    const profile = new THREE.Shape();
+    profile.moveTo(profilePts[0][0], profilePts[0][1]);
+    for (let i = 1; i < profilePts.length; i++) profile.lineTo(profilePts[i][0], profilePts[i][1]);
+    profile.closePath();
+
+    const cabWidth = 2.1;
+    const cabGeo = new THREE.ExtrudeGeometry(profile, {
+      depth: cabWidth,
+      bevelEnabled: true,
+      bevelThickness: 0.04,
+      bevelSize: 0.03,
+      bevelSegments: 2,
+    });
+    cabGeo.rotateY(-Math.PI / 2);
+    cabGeo.translate(cabWidth / 2, 0, 0);
+    add(root, cabGeo, body);
+
+    // Use the boot artwork for both the CRT and the backlit sign.
+    const boot = await new THREE.ImageLoader().loadAsync("/assets/projects/rycade/ryc_boot.webp");
+
+    function drawLogo(ctx: CanvasRenderingContext2D, x: number, y: number, width: number) {
+      ctx.drawImage(boot, boot.width * 0.19, boot.height * 0.29, boot.width * 0.62,
+        boot.height * 0.16, x, y, width, width * 0.194);
     }
-    add(root, new RoundedBoxGeometry(2.25, 1.4, 0.22, 3, 0.1), material("#263c36"), [0.8, -0.7, 1.6]);
-    add(
-      root,
-      new THREE.PlaneGeometry(1.6, 1.1),
-      label(">_", "#a6e0b7", "#263c36"),
-      [0.8, -0.7, 1.72],
-    );
-    root.rotation.set(-0.12, -0.35, -0.12);
+
+    // Full-height vinyl with a striped sunset, starfield and a pixel fighter.
+    const vinyl = document.createElement("canvas");
+    vinyl.width = 256;
+    vinyl.height = 512;
+    const art = vinyl.getContext("2d")!;
+    art.scale(0.5, 0.5);
+    art.fillStyle = "#11162f";
+    art.fillRect(0, 0, 512, 1024);
+    for (let i = 1; i <= 160; i++) {
+      art.fillStyle = i % 3 ? "#697ab2" : "#fff3bb";
+      art.fillRect((i * 157) % 512, (i * i * 31) % 1024, 3, 3);
+    }
+    const sunset = art.createLinearGradient(0, 180, 0, 460);
+    sunset.addColorStop(0, "#fff18b");
+    sunset.addColorStop(0.45, "#ff8317");
+    sunset.addColorStop(1, "#ff195c");
+    art.save();
+    art.beginPath();
+    art.arc(198, 319, 142, 0, Math.PI * 2);
+    art.clip();
+    art.fillStyle = sunset;
+    for (let i = 0; i < 12; i++) art.fillRect(0, 176 + i * 24, 512, 25 - i * 1.4);
+    art.restore();
+    art.save();
+    art.translate(198, 380);
+    art.rotate(-0.22);
+    const palette = ["", "#fff6c5", "#29dbff", "#3560ec", "#ff4f19", "#ffbb19"];
+    for (const [i, color] of palette.slice(3).entries()) {
+      art.fillStyle = color;
+      art.fillRect(-60 + i * 14, 58, 120 - i * 28, 720);
+    }
+    const ship = [
+      "0000001000000", "0000011100000", "0000012100000", "0000122210000",
+      "0100133310010", "0101144411010", "1111145411111", "1231111111321",
+      "1303311133031", "1000450540001",
+    ];
+    ship.forEach((row, y) => [...row].forEach((pixel, x) => {
+      if (pixel === "0") return;
+      art.fillStyle = palette[Number(pixel)];
+      art.fillRect((x - 6.5) * 16, (y - 5) * 16, 17, 17);
+    }));
+    art.restore();
+    for (const [x, y, size] of [[85, 115, 14], [275, 73, 10], [359, 178, 17], [125, 593, 12]]) {
+      art.fillStyle = "#fff3bc";
+      art.fillRect(x - size, y - 2, size * 2, 4);
+      art.fillRect(x - 2, y - size, 4, size * 2);
+    }
+    const vinylMap = new THREE.CanvasTexture(vinyl);
+    vinylMap.colorSpace = THREE.SRGBColorSpace;
+    const vinylMat = new THREE.MeshStandardMaterial({ map: vinylMap, roughness: 0.42 });
+    for (const side of [-1, 1]) {
+      const panel = new THREE.ShapeGeometry(profile);
+      const { position, uv } = panel.attributes;
+      for (let i = 0; i < position.count; i++) {
+        const u = (position.getX(i) + 0.92) / 2.1;
+        uv.setXY(i, u, (position.getY(i) + 2.05) / 4.07);
+      }
+      panel.rotateY(-Math.PI / 2);
+      if (side > 0) panel.setIndex(Array.from(panel.index!.array).reverse());
+      panel.computeVertexNormals();
+      add(root, panel, vinylMat, [side * 1.091, 0, 0]);
+
+      // Follow each corner exactly so the molding never cuts across the artwork.
+      const rim = new THREE.ExtrudeGeometry(profile, {
+        depth: 0.02, bevelSize: 0.048, bevelThickness: 0.024, bevelSegments: 3,
+      });
+      rim.rotateY(-Math.PI / 2);
+      add(root, rim, trim, [side * 1.048 + 0.01, 0, 0]);
+    }
+
+    // Backlit marquee + chrome retainer bars
+    const marqueeCanvas = document.createElement("canvas");
+    marqueeCanvas.width = 512;
+    marqueeCanvas.height = 160;
+    const mctx = marqueeCanvas.getContext("2d")!;
+    mctx.fillStyle = "#000000";
+    mctx.fillRect(0, 0, 512, 160);
+    mctx.fillStyle = "rgba(255,255,255,0.55)";
+    for (const [sx, sy] of [[42, 32], [110, 128], [430, 36], [472, 118], [340, 22], [175, 24]]) {
+      mctx.fillRect(sx, sy, 4, 4);
+    }
+    drawLogo(mctx, 32, 37, 448);
+    const marqueeTex = new THREE.CanvasTexture(marqueeCanvas);
+    marqueeTex.colorSpace = THREE.SRGBColorSpace;
+    const marqueeMat = new THREE.MeshStandardMaterial({
+      map: marqueeTex,
+      emissiveMap: marqueeTex,
+      emissive: new THREE.Color("#ffffff"),
+      emissiveIntensity: 0.72,
+      roughness: 0.18,
+    });
+    const marqueeBox = add(root, new THREE.BoxGeometry(2.04, 0.48, 0.08), bodyDark, [0, 1.79, 0.94]);
+    marqueeBox.rotation.x = -0.34;
+    const marquee = add(root, new THREE.PlaneGeometry(1.94, 0.4), marqueeMat, [0, 1.8, 0.99]);
+    marquee.rotation.x = -0.34;
+    const topRetainer = add(root, new THREE.BoxGeometry(2.06, 0.04, 0.04), chrome, [0, 2.01, 0.89]);
+    topRetainer.rotation.x = -0.34;
+    const botRetainer = add(root, new THREE.BoxGeometry(2.06, 0.04, 0.04), chrome, [0, 1.58, 1.03]);
+    botRetainer.rotation.x = -0.34;
+
+    // Angled speaker panel under marquee
+    const speakerPanel = add(root, new THREE.BoxGeometry(1.96, 0.06, 0.42), bodyDark, [0, 1.46, 0.68]);
+    speakerPanel.rotation.x = 0.28;
+    for (const sx of [-0.52, 0.52]) {
+      add(root, new THREE.CylinderGeometry(0.11, 0.11, 0.03, 20), material("#2b334f", 0.4, 0.5), [sx, 1.44, 0.7]);
+    }
+
+    // Recessed CRT bezel + bright Insert Coin boot screen
+    const display = document.createElement("canvas");
+    display.width = 480;
+    display.height = 360;
+    display.getContext("2d")!.drawImage(boot, 0, 0, display.width, display.height);
+    const displayMap = new THREE.CanvasTexture(display);
+    displayMap.colorSpace = THREE.SRGBColorSpace;
+    const screenMat = new THREE.MeshStandardMaterial({
+      map: displayMap, emissiveMap: displayMap, emissive: 0xffffff,
+      emissiveIntensity: 0.65, roughness: 0.22,
+    });
+    const monitor = new THREE.Group();
+    root.add(monitor);
+    monitor.position.set(0, 0.81, 0.47);
+    monitor.rotation.x = -0.183;
+    add(monitor, new RoundedBoxGeometry(2, 1.4, 0.12, 2, 0.04), bodyDark);
+    const glass = new THREE.PlaneGeometry(1.68, 1.26, 24, 18);
+    const vertices = glass.attributes.position;
+    for (let i = 0; i < vertices.count; i++) {
+      const x = vertices.getX(i) / 0.84;
+      const y = vertices.getY(i) / 0.63;
+      vertices.setZ(i, 0.065 + 0.065 * (1 - x * x) * (1 - y * y));
+    }
+    glass.computeVertexNormals();
+    add(monitor, glass, screenMat);
+    for (const side of [-1, 1]) {
+      add(monitor, new RoundedBoxGeometry(0.18, 1.38, 0.12, 2, 0.035), bodyDark, [side * 0.92, 0, 0.06]);
+      add(monitor, new RoundedBoxGeometry(1.7, 0.09, 0.1, 2, 0.025), bodyDark, [0, side * 0.665, 0.06]);
+    }
+
+    // Wide overhanging 4-player Arcade1Up NBA Jam control deck
+    const deckCanvas = document.createElement("canvas");
+    deckCanvas.width = 512;
+    deckCanvas.height = 192;
+    const dctx = deckCanvas.getContext("2d")!;
+    dctx.fillStyle = "#161d33";
+    dctx.fillRect(0, 0, 512, 192);
+    const pColors = ["#ef3b39", "#2979ff", "#f5c518", "#2ecc71"];
+    pColors.forEach((hex, idx) => {
+      dctx.fillStyle = hex;
+      dctx.fillRect(idx * 128 + 10, 14, 108, 14);
+      dctx.fillRect(idx * 128 + 10, 168, 108, 8);
+    });
+    const deckTex = new THREE.CanvasTexture(deckCanvas);
+    deckTex.colorSpace = THREE.SRGBColorSpace;
+    const deckTopMat = new THREE.MeshStandardMaterial({ map: deckTex, roughness: 0.3, metalness: 0.15 });
+    const deck = new THREE.Group();
+    root.add(deck);
+    deck.position.set(0, -0.015, 0.94);
+    deck.rotation.x = 0.16;
+    add(deck, new RoundedBoxGeometry(2.8, 0.2, 0.93, 2, 0.05), bodyDark, [0, -0.1, 0]);
+    add(deck, new RoundedBoxGeometry(2.81, 0.04, 0.94, 1, 0.015), trim, [0, -0.13, 0]);
+    add(deck, new THREE.PlaneGeometry(2.68, 0.82), deckTopMat, [0, 0.002, 0]).rotation.x = -Math.PI / 2;
+    pColors.forEach((color, i) => {
+      const x = (i - 1.5) * 0.67;
+      const plastic = material(color, 0.06, 0.2);
+      add(deck, new THREE.CylinderGeometry(0.09, 0.105, 0.03, 20), bodyDark, [x - 0.16, 0.017, 0]);
+      add(deck, new THREE.CylinderGeometry(0.025, 0.025, 0.21, 12), chrome, [x - 0.16, 0.13, 0]);
+      add(deck, new THREE.SphereGeometry(0.09, 16, 12), plastic, [x - 0.16, 0.255, 0]);
+      for (const [dx, z] of [[0.05, 0.04], [0.19, -0.035], [0.21, 0.12]]) {
+        add(deck, new THREE.CylinderGeometry(0.067, 0.073, 0.025, 16), bodyDark, [x + dx, 0.015, z]);
+        add(deck, new THREE.CylinderGeometry(0.052, 0.055, 0.04, 16), plastic, [x + dx, 0.04, z]);
+      }
+    });
+
+    // Lower front riser stripe + detailed coin door
+    add(root, new RoundedBoxGeometry(2.19, 0.16, 1.83, 1, 0.03), bodyDark, [0, -2.06, -0.04]);
+    for (const [i, color] of ["#ff5021", "#ffb429", "#37cbff"].entries()) {
+      add(root, new THREE.BoxGeometry(2.08, 0.045, 0.018), material(color), [0, -1.74 - i * 0.065, 0.87]);
+    }
+    add(root, new RoundedBoxGeometry(1.06, 0.92, 0.09, 2, 0.03), bodyDark, [0, -1.08, 0.86]);
+    add(root, new THREE.BoxGeometry(0.94, 0.8, 0.04), material("#1e2436", 0.45, 0.35), [0, -1.08, 0.9]);
+    const coinSlot = new THREE.MeshStandardMaterial({
+      color: "#ff5c1a",
+      emissive: new THREE.Color("#ff4414"),
+      emissiveIntensity: 0.75,
+      roughness: 0.25,
+    });
+    for (const cx of [-0.22, 0.22]) {
+      add(root, new RoundedBoxGeometry(0.25, 0.32, 0.055, 1, 0.02), bodyDark, [cx, -0.92, 0.91]);
+      add(root, new THREE.BoxGeometry(0.035, 0.155, 0.012), bodyDark, [cx, -0.92, 0.956]);
+      add(root, new THREE.BoxGeometry(0.18, 0.24, 0.05), coinSlot, [cx, -0.92, 0.93]);
+      add(root, new THREE.BoxGeometry(0.18, 0.14, 0.05), bodyDark, [cx, -1.24, 0.93]);
+    }
+    const lock = add(root, new THREE.CylinderGeometry(0.045, 0.045, 0.04, 14), chrome, [0, -0.78, 0.93]);
+    lock.rotation.x = Math.PI / 2;
+
+    root.rotation.set(0.24, -0.54, 0);
   }
   return root;
 }

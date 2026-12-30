@@ -53,9 +53,9 @@ const objects: Record<string, { src: string; alt: string }> = {
     src: "/assets/project-objects/triage.svg",
     alt: "Camera-test logs under a magnifying glass",
   },
-  "apple-nlsql": {
-    src: "/assets/project-objects/database.svg",
-    alt: "Database stack with a query terminal",
+  rycade: {
+    src: "/assets/project-objects/rycade.svg",
+    alt: "Rycade upright arcade cabinet",
   },
 };
 
@@ -72,8 +72,8 @@ const descriptions: Record<string, string> = {
     "A hand-drawn roguelike where a shapeshifting druid defends the forest.",
   "apple-triage":
     "Groups and diagnoses 1,000+ camera-test failures and files bug reports for engineers.",
-  "apple-nlsql":
-    "Plain-English queries for Postgres and NoSQL backends, backed by schema-aware planning.",
+  rycade:
+    "Custom frontend, RP2040 deck firmware and Mac mini kiosk for a real four-player arcade cab.",
   "readme-ryvamper":
     "Build animated GitHub README banners in your browser and export them as SVGs.",
 };
