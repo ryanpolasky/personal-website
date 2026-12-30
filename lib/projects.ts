@@ -152,8 +152,112 @@ export const PROJECTS: Project[] = [
     enabled: true,
   },
   {
-    id: "autopsy",
+    id: "rycade",
     index: "02.",
+    name: "Rycade",
+    tagline:
+      "a custom game frontend and hardware stack for a real four-player arcade cabinet.",
+    body: "ripped the stock android board out of an arcade1up nba jam cabinet and turned it into a dedicated four-player machine. a mac mini drives the display, a raspberry pi pico talks to the original serial control deck, and a plain html/css/js frontend runs every game in-page with emulatorjs so you never see a desktop flash between games.",
+    role: "solo · hardware + software",
+    stack: [
+      "JavaScript",
+      "C / RP2040",
+      "TinyUSB",
+      "Swift",
+      "Cloudflare Workers",
+      "Durable Objects",
+      "EmulatorJS",
+      "Caddy",
+    ],
+    href: "https://arcade.ryanpolasky.com",
+    slug: "rycade",
+    hrefLabel: "visit →",
+    githubHref: "https://github.com/ryanpolasky/Rycade",
+    width: "xl",
+    introLayout: "landscape",
+    media: {
+      kind: "image",
+      items: [
+        {
+          label: "insert coin boot sequence",
+          src: "/assets/projects/rycade/ryc_boot.webp",
+          animatedSrc: "/assets/projects/rycade/ryc_boot.mp4",
+          alt: "Rycade Insert Coin boot sequence ending on the starfield title screen",
+        },
+      ],
+    },
+    sections: [
+      {
+        eyebrow: "the cabinet",
+        title: "one real machine, from serial deck to firewall.",
+        body: "the stock control deck turned out to speak a custom serial protocol instead of plain switches, so i reverse-engineered both uart links and wrote rp2040 firmware in c with tinyusb to expose four usb gamepads plus cabinet keys for power, live and volume. on the mac mini, a swift daemon handles the physical power slider and kiosk focus while a default-deny pf firewall keeps the cab offline except for score uploads.",
+        points: [
+          "Reverse-engineered the Arcade1Up NBA Jam dual-UART control deck",
+          "RP2040 C + TinyUSB firmware exposes 4 gamepads and cabinet hotkeys",
+          "Swift macOS daemon bridges hardware power/LIVE keys to kiosk Chrome",
+          "Default-deny pf firewall keeps the machine offline by default",
+        ],
+        media: [
+          {
+            label: "170 games across arcade, genesis, snes, nes and gba",
+            src: "/assets/projects/rycade/ryc_library.webp",
+            alt: "Box art and arcade flyers for the Rycade library",
+          },
+        ],
+      },
+      {
+        eyebrow: "three looks",
+        title: "built to browse with a stick and three buttons.",
+        body: "no build step, no app switching, and no mouse required. cover flow tints itself from the selected flyer, shelf turns a row of spines face-out, and studio puts unframed art on a dark gallery wall. every game runs inside the same window through emulatorjs with crt shaders, boot-skip fast-forward and per-player battery saves.",
+        points: [
+          "Cover Flow, Shelf and Studio themes with optional CRT filter",
+          "In-page EmulatorJS across MAME, Genesis, SNES, NES and GBA",
+          "Hold-to-skim letter jumps, favorites, random reel and stick keyboard",
+          "Native web build of Wellspring wired directly to the cab sticks",
+        ],
+        media: [
+          {
+            label: "cover flow · nba jam t.e.",
+            src: "/assets/projects/rycade/ryc_coverflow.webp",
+            alt: "Rycade Cover Flow theme showing NBA Jam T.E. with flyer, marquee and gameplay preview",
+          },
+          {
+            label: "shelf · spines face-out",
+            src: "/assets/projects/rycade/ryc_shelf.webp",
+            alt: "Rycade Shelf theme with game spines along the bottom and preview above",
+          },
+        ],
+      },
+      {
+        eyebrow: "arcade details",
+        title: "attract mode, phone remote and live high scores.",
+        body: "leave the cab alone and it cycles muted full-screen gameplay demos without repeats, just like an arcade floor. a cloudflare worker with durable objects relays a qr-paired phone remote and stores high-score tables decoded straight from each arcade game's nvram, while flexible seating lets players join 1-3 player games in whatever order they press start.",
+        points: [
+          "Muted full-screen attract mode cycling real gameplay clips",
+          "Cloudflare Worker + Durable Objects power the phone remote and scoreboard",
+          "Arcade .hi / NVRAM decoder uploads only game, initials and score",
+          "Synthesized Web Audio UI blips in three sound sets (Cabinet, Chip, Neo)",
+        ],
+        media: [
+          {
+            label: "attract mode · muted demo reel",
+            src: "/assets/projects/rycade/ryc_attract.webp",
+            alt: "Rycade attract mode playing a Saturday Night Slam Masters gameplay demo",
+          },
+          {
+            label: "stick-driven on-screen search",
+            src: "/assets/projects/rycade/ryc_search.webp",
+            alt: "Rycade on-screen search keyboard driven with the arcade stick",
+          },
+        ],
+      },
+    ],
+    tintHsl: { h: 28, s: 82, l: 55 },
+    enabled: true,
+  },
+  {
+    id: "autopsy",
+    index: "03.",
     name: "Autopsy",
     tagline: "a black box recorder for ai coding agents.",
     body: "coding agents repeat the same mistakes every run. autopsy records every tool call, autopsies the rejected runs into a failure knowledge graph, and injects warnings straight into the next session's system prompt so the agent stops relearning lessons it already paid for. shipped at la hacks 2026 as a team of four.",
@@ -260,7 +364,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "utd-roommates",
-    index: "03.",
+    index: "04.",
     name: "MeteorMate",
     tagline: "ai-driven roommate matching for utd students.",
     body: "lead for an acm utd platform that matches students on habits, lifestyle, and preferences, not just location or price. owned roadmap/task breakdown, shaped the next/react frontend + python/fastapi backend architecture across postgres + firebase, and drove deployment reliability fixes for local and vercel-style environments.",
@@ -372,7 +476,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "rycord",
-    index: "04.",
+    index: "05.",
     name: "rycord",
     tagline: "a cache-first 3d record room built from my discogs collection.",
     body: "in rycord, a kallax-style shelf sits in a cozy bedroom scene, populated by the actual albums in my record collection. each record pulls out of its slot, flips to the back jacket, and shows the tracklist + description in an info panel. APIs only get hit on first grab, then every reload reads from the cache on local disk.",
@@ -434,7 +538,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "nimby",
-    index: "05.",
+    index: "06.",
     name: "NIMBY",
     tagline:
       "a 2D survivor roguelike about a druid fighting capital encroachment.",
@@ -507,7 +611,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "apple-triage",
-    index: "06.",
+    index: "07.",
     name: "LLM Test Triage",
     tagline:
       "end-to-end triage pipeline for 1000+ camera tests: parse, group, classify, file.",
@@ -554,110 +658,6 @@ export const PROJECTS: Project[] = [
       },
     ],
     tintHsl: { h: 285, s: 60, l: 70 },
-    enabled: true,
-  },
-  {
-    id: "rycade",
-    index: "07.",
-    name: "Rycade",
-    tagline:
-      "a custom game frontend and hardware stack for a real four-player arcade cabinet.",
-    body: "ripped the stock android board out of an arcade1up nba jam cabinet and turned it into a dedicated four-player machine. a mac mini drives the display, a raspberry pi pico talks to the original serial control deck, and a plain html/css/js frontend runs every game in-page with emulatorjs so you never see a desktop flash between games.",
-    role: "solo · hardware + software",
-    stack: [
-      "JavaScript",
-      "C / RP2040",
-      "TinyUSB",
-      "Swift",
-      "Cloudflare Workers",
-      "Durable Objects",
-      "EmulatorJS",
-      "Caddy",
-    ],
-    href: "https://arcade.ryanpolasky.com",
-    slug: "rycade",
-    hrefLabel: "visit →",
-    githubHref: "https://github.com/ryanpolasky/Rycade",
-    width: "xl",
-    introLayout: "landscape",
-    media: {
-      kind: "image",
-      items: [
-        {
-          label: "insert coin boot sequence",
-          src: "/assets/projects/rycade/ryc_boot.webp",
-          animatedSrc: "/assets/projects/rycade/ryc_boot.mp4",
-          alt: "Rycade Insert Coin boot sequence ending on the starfield title screen",
-        },
-      ],
-    },
-    sections: [
-      {
-        eyebrow: "the cabinet",
-        title: "one real machine, from serial deck to firewall.",
-        body: "the stock control deck turned out to speak a custom serial protocol instead of plain switches, so i reverse-engineered both uart links and wrote rp2040 firmware in c with tinyusb to expose four usb gamepads plus cabinet keys for power, live and volume. on the mac mini, a swift daemon handles the physical power slider and kiosk focus while a default-deny pf firewall keeps the cab offline except for score uploads.",
-        points: [
-          "Reverse-engineered the Arcade1Up NBA Jam dual-UART control deck",
-          "RP2040 C + TinyUSB firmware exposes 4 gamepads and cabinet hotkeys",
-          "Swift macOS daemon bridges hardware power/LIVE keys to kiosk Chrome",
-          "Default-deny pf firewall keeps the machine offline by default",
-        ],
-        media: [
-          {
-            label: "170 games across arcade, genesis, snes, nes and gba",
-            src: "/assets/projects/rycade/ryc_library.webp",
-            alt: "Box art and arcade flyers for the Rycade library",
-          },
-        ],
-      },
-      {
-        eyebrow: "three looks",
-        title: "built to browse with a stick and three buttons.",
-        body: "no build step, no app switching, and no mouse required. cover flow tints itself from the selected flyer, shelf turns a row of spines face-out, and studio puts unframed art on a dark gallery wall. every game runs inside the same window through emulatorjs with crt shaders, boot-skip fast-forward and per-player battery saves.",
-        points: [
-          "Cover Flow, Shelf and Studio themes with optional CRT filter",
-          "In-page EmulatorJS across MAME, Genesis, SNES, NES and GBA",
-          "Hold-to-skim letter jumps, favorites, random reel and stick keyboard",
-          "Native web build of Wellspring wired directly to the cab sticks",
-        ],
-        media: [
-          {
-            label: "cover flow · nba jam t.e.",
-            src: "/assets/projects/rycade/ryc_coverflow.webp",
-            alt: "Rycade Cover Flow theme showing NBA Jam T.E. with flyer, marquee and gameplay preview",
-          },
-          {
-            label: "shelf · spines face-out",
-            src: "/assets/projects/rycade/ryc_shelf.webp",
-            alt: "Rycade Shelf theme with game spines along the bottom and preview above",
-          },
-        ],
-      },
-      {
-        eyebrow: "arcade details",
-        title: "attract mode, phone remote and live high scores.",
-        body: "leave the cab alone and it cycles muted full-screen gameplay demos without repeats, just like an arcade floor. a cloudflare worker with durable objects relays a qr-paired phone remote and stores high-score tables decoded straight from each arcade game's nvram, while flexible seating lets players join 1-3 player games in whatever order they press start.",
-        points: [
-          "Muted full-screen attract mode cycling real gameplay clips",
-          "Cloudflare Worker + Durable Objects power the phone remote and scoreboard",
-          "Arcade .hi / NVRAM decoder uploads only game, initials and score",
-          "Synthesized Web Audio UI blips in three sound sets (Cabinet, Chip, Neo)",
-        ],
-        media: [
-          {
-            label: "attract mode · muted demo reel",
-            src: "/assets/projects/rycade/ryc_attract.webp",
-            alt: "Rycade attract mode playing a Saturday Night Slam Masters gameplay demo",
-          },
-          {
-            label: "stick-driven on-screen search",
-            src: "/assets/projects/rycade/ryc_search.webp",
-            alt: "Rycade on-screen search keyboard driven with the arcade stick",
-          },
-        ],
-      },
-    ],
-    tintHsl: { h: 28, s: 82, l: 55 },
     enabled: true,
   },
   {
