@@ -111,6 +111,30 @@
     "w": 1014,
     "h": 313
   },
+  "/assets/projects/rycade/ryc_attract.webp": {
+    "w": 960,
+    "h": 720
+  },
+  "/assets/projects/rycade/ryc_boot.webp": {
+    "w": 960,
+    "h": 720
+  },
+  "/assets/projects/rycade/ryc_coverflow.webp": {
+    "w": 960,
+    "h": 720
+  },
+  "/assets/projects/rycade/ryc_library.webp": {
+    "w": 1280,
+    "h": 995
+  },
+  "/assets/projects/rycade/ryc_search.webp": {
+    "w": 960,
+    "h": 720
+  },
+  "/assets/projects/rycade/ryc_shelf.webp": {
+    "w": 960,
+    "h": 720
+  },
   "/assets/projects/rycord/ryc_main.webp": {
     "w": 2940,
     "h": 1504

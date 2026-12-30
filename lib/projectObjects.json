@@ -3,6 +3,10 @@
     "file": "games-810424dc9f.glb",
     "bytes": 5582960
   },
+  "rycade": {
+    "file": "rycade-b2242d2df8.glb",
+    "bytes": 682836
+  },
   "autopsy": {
     "file": "autopsy-b5100086c0.glb",
     "bytes": 303972
@@ -22,10 +26,6 @@
   "apple-triage": {
     "file": "apple-triage-26d3009167.glb",
     "bytes": 315936
-  },
-  "apple-nlsql": {
-    "file": "apple-nlsql-6bc32b497d.glb",
-    "bytes": 380080
   },
   "readme-ryvamper": {
     "file": "readme-ryvamper-c990fb8f50.glb",

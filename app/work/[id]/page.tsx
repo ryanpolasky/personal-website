@@ -36,20 +36,23 @@ export default async function ProjectStandalonePage({ params }: PageProps) {
     <main className="min-h-[100svh] bg-[var(--color-bg)] p-4 sm:p-6">
       <div
         data-stage="dark"
-        className="stage relative h-[calc(100svh-32px)] w-full overflow-hidden"
+        className="stage relative flex h-[calc(100svh-32px)] w-full flex-col overflow-hidden"
         style={{ borderRadius: "28px", minHeight: "600px" }}
       >
-        {/* back link to home */}
-        <Link
-          href="/"
-          className="absolute left-4 top-4 z-20 inline-flex items-center gap-2 rounded-full border border-[var(--color-line-invert-strong)] px-4 py-2 text-[11px] uppercase tracking-[0.28em] text-[var(--color-text-invert)] transition-colors hover:border-[var(--color-accent-soft)] hover:text-[var(--color-accent-soft)] sm:left-6 sm:top-6"
-          style={{ fontFamily: "var(--font-mono)" }}
-          data-hoverable
-        >
-          ← back
-        </Link>
+        <div className="z-20 shrink-0 px-4 pb-2 pt-4 sm:px-6 sm:pt-6">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 rounded-full border border-[var(--color-line-invert-strong)] px-4 py-2 text-[11px] uppercase tracking-[0.28em] text-[var(--color-text-invert)] transition-colors hover:border-[var(--color-accent-soft)] hover:text-[var(--color-accent-soft)]"
+            style={{ fontFamily: "var(--font-mono)" }}
+            data-hoverable
+          >
+            ← back
+          </Link>
+        </div>
 
-        <ProjectFullView project={project} tintColor={projectTint(project)} />
+        <div className="min-h-0 flex-1">
+          <ProjectFullView project={project} tintColor={projectTint(project)} />
+        </div>
       </div>
     </main>
   );
