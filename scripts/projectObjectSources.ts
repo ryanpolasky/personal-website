@@ -237,21 +237,136 @@ async function buildRoot(id: string) {
     });
     root.add(voxels);
     root.rotation.set(-0.08, -0.4, 0.08);
-  } else if (id === "apple-nlsql") {
-    const silver = material("#dce4df", 0.4, 0.32);
-    const edge = material("#607d73", 0.4, 0.3);
-    for (let i = 0; i < 3; i++) {
-      add(root, new THREE.CylinderGeometry(1.65, 1.65, 0.85, 64), silver, [0, -1 + i * 0.95, 0]);
-      add(root, new THREE.TorusGeometry(1.65, 0.04, 8, 64), edge, [0, -1.42 + i * 0.95, 0]).rotation.x = Math.PI / 2;
+  } else if (id === "rycade") {
+    const body = material("#181a24", 0.2, 0.42);
+    const trim = material("#f48c25", 0.18, 0.3);
+    const dark = material("#0c0e16", 0.15, 0.55);
+    const chrome = material("#d8dee8", 0.85, 0.2);
+
+    const profile = new THREE.Shape();
+    profile.moveTo(-0.95, -2.0);
+    profile.lineTo(0.88, -2.0);
+    profile.lineTo(0.88, -0.35);
+    profile.lineTo(1.22, -0.22);
+    profile.lineTo(1.22, 0.04);
+    profile.lineTo(0.55, 0.22);
+    profile.lineTo(0.32, 1.38);
+    profile.lineTo(1.02, 1.56);
+    profile.lineTo(0.84, 2.02);
+    profile.lineTo(-0.95, 1.88);
+    profile.closePath();
+
+    const cabWidth = 2.25;
+    const cabGeo = new THREE.ExtrudeGeometry(profile, {
+      depth: cabWidth,
+      bevelEnabled: true,
+      bevelThickness: 0.05,
+      bevelSize: 0.04,
+      bevelSegments: 2,
+    });
+    cabGeo.rotateY(-Math.PI / 2);
+    cabGeo.translate(cabWidth / 2, 0, 0);
+    add(root, cabGeo, body);
+
+    const sideTrimGeo = new THREE.ExtrudeGeometry(profile, {
+      depth: 0.04,
+      bevelEnabled: false,
+    });
+    sideTrimGeo.rotateY(-Math.PI / 2);
+    sideTrimGeo.translate(0.02, 0, 0);
+
+    const sideInsetGeo = new THREE.ExtrudeGeometry(profile, {
+      depth: 0.025,
+      bevelEnabled: false,
+    });
+    sideInsetGeo.rotateY(-Math.PI / 2);
+    sideInsetGeo.translate(0.0125, 0, 0);
+
+    for (const side of [-1, 1]) {
+      const strip = add(root, sideTrimGeo, trim, [side * (cabWidth / 2 + 0.04), 0, 0]);
+      strip.scale.set(1, 1.01, 1.014);
+      const panel = add(root, sideInsetGeo, body, [side * (cabWidth / 2 + 0.075), 0, 0]);
+      panel.scale.set(1, 0.94, 0.93);
     }
-    add(root, new RoundedBoxGeometry(2.25, 1.4, 0.22, 3, 0.1), material("#263c36"), [0.8, -0.7, 1.6]);
-    add(
-      root,
-      new THREE.PlaneGeometry(1.6, 1.1),
-      label(">_", "#a6e0b7", "#263c36"),
-      [0.8, -0.7, 1.72],
-    );
-    root.rotation.set(-0.12, -0.35, -0.12);
+
+    const marqueeCanvas = document.createElement("canvas");
+    marqueeCanvas.width = 512;
+    marqueeCanvas.height = 160;
+    const mctx = marqueeCanvas.getContext("2d")!;
+    mctx.fillStyle = "#0b0e1c";
+    mctx.fillRect(0, 0, 512, 160);
+    const grad = mctx.createLinearGradient(0, 32, 0, 128);
+    grad.addColorStop(0, "#ff5c1a");
+    grad.addColorStop(0.55, "#ffb429");
+    grad.addColorStop(1, "#fff280");
+    mctx.fillStyle = grad;
+    mctx.textAlign = "center";
+    mctx.textBaseline = "middle";
+    mctx.font = "900 84px monospace";
+    mctx.fillText("RYCADE", 256, 84);
+    const marqueeTex = new THREE.CanvasTexture(marqueeCanvas);
+    marqueeTex.colorSpace = THREE.SRGBColorSpace;
+    const marqueeMat = new THREE.MeshStandardMaterial({
+      map: marqueeTex,
+      emissiveMap: marqueeTex,
+      emissive: new THREE.Color("#ffffff"),
+      emissiveIntensity: 0.55,
+      roughness: 0.22,
+    });
+    const marqueeBox = add(root, new THREE.BoxGeometry(2.04, 0.44, 0.08), dark, [0, 1.79, 0.99]);
+    marqueeBox.rotation.x = -0.37;
+    const marquee = add(root, new THREE.PlaneGeometry(1.94, 0.38), marqueeMat, [0, 1.805, 1.035]);
+    marquee.rotation.x = -0.37;
+
+    const screenTex = await new THREE.TextureLoader().loadAsync("/assets/projects/rycade/ryc_boot.webp");
+    screenTex.colorSpace = THREE.SRGBColorSpace;
+    const screenMat = new THREE.MeshStandardMaterial({
+      map: screenTex,
+      emissiveMap: screenTex,
+      emissive: new THREE.Color("#ffffff"),
+      emissiveIntensity: 0.42,
+      roughness: 0.18,
+    });
+    const bezel = add(root, new THREE.BoxGeometry(2.0, 1.34, 0.08), dark, [0, 0.78, 0.44]);
+    bezel.rotation.x = -0.2;
+    const screen = add(root, new THREE.PlaneGeometry(1.74, 1.2), screenMat, [0, 0.78, 0.49]);
+    screen.rotation.x = -0.2;
+
+    const deck = add(root, new THREE.BoxGeometry(2.14, 0.1, 0.72), material("#222638", 0.2, 0.4), [0, -0.02, 0.88]);
+    deck.rotation.x = 0.12;
+
+    const stickConfigs: [number, string][] = [
+      [-0.64, "#e53935"],
+      [0.18, "#2979ff"],
+    ];
+    for (const [x, ballColor] of stickConfigs) {
+      add(root, new THREE.CylinderGeometry(0.11, 0.11, 0.03, 18), dark, [x, 0.05, 0.95]);
+      add(root, new THREE.CylinderGeometry(0.032, 0.032, 0.24, 12), chrome, [x, 0.17, 0.95]);
+      add(root, new THREE.SphereGeometry(0.11, 20, 16), material(ballColor, 0.15, 0.2), [x, 0.31, 0.95]);
+    }
+    const buttonColors = ["#f5c518", "#e53935", "#2979ff"];
+    for (const baseX of [-0.38, 0.44]) {
+      buttonColors.forEach((hex, i) => {
+        add(
+          root,
+          new THREE.CylinderGeometry(0.055, 0.06, 0.05, 16),
+          material(hex, 0.1, 0.25),
+          [baseX + i * 0.15, 0.05, 1.0 - (i % 2) * 0.1],
+        );
+      });
+    }
+
+    add(root, new RoundedBoxGeometry(1.02, 0.86, 0.08, 2, 0.03), dark, [0, -1.16, 0.9]);
+    const coinSlot = new THREE.MeshStandardMaterial({
+      color: "#ff5226",
+      emissive: new THREE.Color("#ff4414"),
+      emissiveIntensity: 0.55,
+      roughness: 0.3,
+    });
+    add(root, new THREE.BoxGeometry(0.18, 0.24, 0.05), coinSlot, [-0.22, -1.04, 0.95]);
+    add(root, new THREE.BoxGeometry(0.18, 0.24, 0.05), coinSlot, [0.22, -1.04, 0.95]);
+
+    root.rotation.set(-0.08, -0.32, -0.03);
   }
   return root;
 }
