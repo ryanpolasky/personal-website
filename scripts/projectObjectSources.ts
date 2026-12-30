@@ -49,7 +49,7 @@ function fit(part: THREE.Group, size: number, position: [number, number, number]
   return holder;
 }
 
-export async function buildProjectObject(id: string, bendTolerance = id === "marralhinha" ? 0.002 : 0) {
+export async function buildProjectObject(id: string, bendTolerance = id === "marralhinha" ? 0.002 : id === "rycade" ? 0.004 : 0) {
   if (id === "games") {
     const root = new THREE.Group();
     root.add(fit(await buildRoot("marralhinha"), 2.5, [0, -0.5, 0]));
@@ -246,11 +246,12 @@ async function buildRoot(id: string) {
     const profilePts: [number, number][] = [
       [-0.92, -2.05],
       [0.84, -2.05],
-      [0.84, -0.34],
-      [1.18, -0.2],
-      [1.18, 0.05],
-      [0.52, 0.22],
-      [0.3, 1.38],
+      [0.84, -0.47],
+      [1.14, -0.28],
+      [1.14, -0.22],
+      [0.53, -0.12],
+      [0.53, 0.13],
+      [0.28, 1.48],
       [0.98, 1.56],
       [0.82, 2.02],
       [-0.92, 1.88],
@@ -272,83 +273,96 @@ async function buildRoot(id: string) {
     cabGeo.translate(cabWidth / 2, 0, 0);
     add(root, cabGeo, body);
 
-    // 3D rounded T-molding tubes along both side silhouettes
-    const frontEdgeIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
-    for (const side of [-1, 1]) {
-      const x = side * (cabWidth / 2 + 0.038);
-      const curve = new THREE.CurvePath<THREE.Vector3>();
-      for (let i = 1; i < frontEdgeIndices.length; i++) {
-        const [z0, y0] = profilePts[frontEdgeIndices[i - 1]];
-        const [z1, y1] = profilePts[frontEdgeIndices[i]];
-        curve.add(new THREE.LineCurve3(new THREE.Vector3(x, y0, z0), new THREE.Vector3(x, y1, z1)));
-      }
-      add(root, new THREE.TubeGeometry(curve, 64, 0.038, 8, false), trim);
+    // Use the boot artwork for both the CRT and the backlit sign.
+    const boot = await new THREE.ImageLoader().loadAsync("/assets/projects/rycade/ryc_boot.webp");
+
+    function drawLogo(ctx: CanvasRenderingContext2D, x: number, y: number, width: number) {
+      ctx.drawImage(boot, boot.width * 0.19, boot.height * 0.29, boot.width * 0.62,
+        boot.height * 0.16, x, y, width, width * 0.194);
     }
 
-    // Retro arcade side-art decals on both flanks
-    const sideCanvas = document.createElement("canvas");
-    sideCanvas.width = 512;
-    sideCanvas.height = 1024;
-    const sctx = sideCanvas.getContext("2d")!;
-    sctx.fillStyle = "#18213e";
-    sctx.fillRect(0, 0, 512, 1024);
-    const stripes: [string, number, number][] = [
-      ["#ff5c1a", 120, 74],
-      ["#ffb429", 205, 58],
-      ["#2bd9fe", 274, 34],
-    ];
-    for (const [hex, y, h] of stripes) {
-      sctx.fillStyle = hex;
-      sctx.beginPath();
-      sctx.moveTo(0, y + 180);
-      sctx.lineTo(512, y);
-      sctx.lineTo(512, y + h);
-      sctx.lineTo(0, y + 180 + h);
-      sctx.closePath();
-      sctx.fill();
+    // Full-height vinyl with a striped sunset, starfield and a pixel fighter.
+    const vinyl = document.createElement("canvas");
+    vinyl.width = 256;
+    vinyl.height = 512;
+    const art = vinyl.getContext("2d")!;
+    art.scale(0.5, 0.5);
+    art.fillStyle = "#11162f";
+    art.fillRect(0, 0, 512, 1024);
+    for (let i = 1; i <= 160; i++) {
+      art.fillStyle = i % 3 ? "#697ab2" : "#fff3bb";
+      art.fillRect((i * 157) % 512, (i * i * 31) % 1024, 3, 3);
     }
-    sctx.save();
-    sctx.translate(256, 560);
-    sctx.rotate(-0.32);
-    sctx.fillStyle = "#0e1428";
-    sctx.fillRect(-195, -52, 390, 104);
-    sctx.strokeStyle = "#ffb429";
-    sctx.lineWidth = 8;
-    sctx.strokeRect(-195, -52, 390, 104);
-    sctx.fillStyle = "#fff1a8";
-    sctx.font = "900 68px monospace";
-    sctx.textAlign = "center";
-    sctx.textBaseline = "middle";
-    sctx.fillText("RYCADE", 0, 4);
-    sctx.restore();
-    const sideTex = new THREE.CanvasTexture(sideCanvas);
-    sideTex.colorSpace = THREE.SRGBColorSpace;
-    const sideArtMat = new THREE.MeshStandardMaterial({ map: sideTex, roughness: 0.34, metalness: 0.12 });
-    const leftDecal = add(root, new THREE.PlaneGeometry(1.08, 3.16), sideArtMat, [-(cabWidth / 2 + 0.046), -0.24, -0.28]);
-    leftDecal.rotation.y = -Math.PI / 2;
-    const rightDecal = add(root, new THREE.PlaneGeometry(1.08, 3.16), sideArtMat, [cabWidth / 2 + 0.046, -0.24, -0.28]);
-    rightDecal.rotation.y = Math.PI / 2;
+    const sunset = art.createLinearGradient(0, 180, 0, 460);
+    sunset.addColorStop(0, "#fff18b");
+    sunset.addColorStop(0.45, "#ff8317");
+    sunset.addColorStop(1, "#ff195c");
+    art.save();
+    art.beginPath();
+    art.arc(198, 319, 142, 0, Math.PI * 2);
+    art.clip();
+    art.fillStyle = sunset;
+    for (let i = 0; i < 12; i++) art.fillRect(0, 176 + i * 24, 512, 25 - i * 1.4);
+    art.restore();
+    art.save();
+    art.translate(198, 380);
+    art.rotate(-0.22);
+    const palette = ["", "#fff6c5", "#29dbff", "#3560ec", "#ff4f19", "#ffbb19"];
+    for (const [i, color] of palette.slice(3).entries()) {
+      art.fillStyle = color;
+      art.fillRect(-60 + i * 14, 58, 120 - i * 28, 720);
+    }
+    const ship = [
+      "0000001000000", "0000011100000", "0000012100000", "0000122210000",
+      "0100133310010", "0101144411010", "1111145411111", "1231111111321",
+      "1303311133031", "1000450540001",
+    ];
+    ship.forEach((row, y) => [...row].forEach((pixel, x) => {
+      if (pixel === "0") return;
+      art.fillStyle = palette[Number(pixel)];
+      art.fillRect((x - 6.5) * 16, (y - 5) * 16, 17, 17);
+    }));
+    art.restore();
+    for (const [x, y, size] of [[85, 115, 14], [275, 73, 10], [359, 178, 17], [125, 593, 12]]) {
+      art.fillStyle = "#fff3bc";
+      art.fillRect(x - size, y - 2, size * 2, 4);
+      art.fillRect(x - 2, y - size, 4, size * 2);
+    }
+    const vinylMap = new THREE.CanvasTexture(vinyl);
+    vinylMap.colorSpace = THREE.SRGBColorSpace;
+    const vinylMat = new THREE.MeshStandardMaterial({ map: vinylMap, roughness: 0.42 });
+    for (const side of [-1, 1]) {
+      const panel = new THREE.ShapeGeometry(profile);
+      const { position, uv } = panel.attributes;
+      for (let i = 0; i < position.count; i++) {
+        const u = (position.getX(i) + 0.92) / 2.1;
+        uv.setXY(i, u, (position.getY(i) + 2.05) / 4.07);
+      }
+      panel.rotateY(-Math.PI / 2);
+      if (side > 0) panel.setIndex(Array.from(panel.index!.array).reverse());
+      panel.computeVertexNormals();
+      add(root, panel, vinylMat, [side * 1.091, 0, 0]);
+
+      // Follow each corner exactly so the molding never cuts across the artwork.
+      const rim = new THREE.ExtrudeGeometry(profile, {
+        depth: 0.02, bevelSize: 0.048, bevelThickness: 0.024, bevelSegments: 3,
+      });
+      rim.rotateY(-Math.PI / 2);
+      add(root, rim, trim, [side * 1.048 + 0.01, 0, 0]);
+    }
 
     // Backlit marquee + chrome retainer bars
     const marqueeCanvas = document.createElement("canvas");
     marqueeCanvas.width = 512;
     marqueeCanvas.height = 160;
     const mctx = marqueeCanvas.getContext("2d")!;
-    mctx.fillStyle = "#090d1e";
+    mctx.fillStyle = "#000000";
     mctx.fillRect(0, 0, 512, 160);
     mctx.fillStyle = "rgba(255,255,255,0.55)";
     for (const [sx, sy] of [[42, 32], [110, 128], [430, 36], [472, 118], [340, 22], [175, 24]]) {
       mctx.fillRect(sx, sy, 4, 4);
     }
-    const grad = mctx.createLinearGradient(0, 28, 0, 132);
-    grad.addColorStop(0, "#ff5c1a");
-    grad.addColorStop(0.5, "#ffb429");
-    grad.addColorStop(1, "#fff48c");
-    mctx.fillStyle = grad;
-    mctx.textAlign = "center";
-    mctx.textBaseline = "middle";
-    mctx.font = "900 88px monospace";
-    mctx.fillText("RYCADE", 256, 84);
+    drawLogo(mctx, 32, 37, 448);
     const marqueeTex = new THREE.CanvasTexture(marqueeCanvas);
     marqueeTex.colorSpace = THREE.SRGBColorSpace;
     const marqueeMat = new THREE.MeshStandardMaterial({
@@ -375,19 +389,34 @@ async function buildRoot(id: string) {
     }
 
     // Recessed CRT bezel + bright Insert Coin boot screen
-    const screenTex = await new THREE.TextureLoader().loadAsync("/assets/projects/rycade/ryc_boot.webp");
-    screenTex.colorSpace = THREE.SRGBColorSpace;
+    const display = document.createElement("canvas");
+    display.width = 480;
+    display.height = 360;
+    display.getContext("2d")!.drawImage(boot, 0, 0, display.width, display.height);
+    const displayMap = new THREE.CanvasTexture(display);
+    displayMap.colorSpace = THREE.SRGBColorSpace;
     const screenMat = new THREE.MeshStandardMaterial({
-      map: screenTex,
-      emissiveMap: screenTex,
-      emissive: new THREE.Color("#ffffff"),
-      emissiveIntensity: 0.65,
-      roughness: 0.14,
+      map: displayMap, emissiveMap: displayMap, emissive: 0xffffff,
+      emissiveIntensity: 0.65, roughness: 0.22,
     });
-    const bezel = add(root, new RoundedBoxGeometry(1.96, 1.28, 0.12, 2, 0.04), bodyDark, [0, 0.78, 0.43]);
-    bezel.rotation.x = -0.2;
-    const screen = add(root, new THREE.PlaneGeometry(1.68, 1.12), screenMat, [0, 0.78, 0.5]);
-    screen.rotation.x = -0.2;
+    const monitor = new THREE.Group();
+    root.add(monitor);
+    monitor.position.set(0, 0.81, 0.47);
+    monitor.rotation.x = -0.183;
+    add(monitor, new RoundedBoxGeometry(2, 1.4, 0.12, 2, 0.04), bodyDark);
+    const glass = new THREE.PlaneGeometry(1.68, 1.26, 24, 18);
+    const vertices = glass.attributes.position;
+    for (let i = 0; i < vertices.count; i++) {
+      const x = vertices.getX(i) / 0.84;
+      const y = vertices.getY(i) / 0.63;
+      vertices.setZ(i, 0.065 + 0.065 * (1 - x * x) * (1 - y * y));
+    }
+    glass.computeVertexNormals();
+    add(monitor, glass, screenMat);
+    for (const side of [-1, 1]) {
+      add(monitor, new RoundedBoxGeometry(0.18, 1.38, 0.12, 2, 0.035), bodyDark, [side * 0.92, 0, 0.06]);
+      add(monitor, new RoundedBoxGeometry(1.7, 0.09, 0.1, 2, 0.025), bodyDark, [0, side * 0.665, 0.06]);
+    }
 
     // Wide overhanging 4-player Arcade1Up NBA Jam control deck
     const deckCanvas = document.createElement("canvas");
@@ -405,30 +434,30 @@ async function buildRoot(id: string) {
     const deckTex = new THREE.CanvasTexture(deckCanvas);
     deckTex.colorSpace = THREE.SRGBColorSpace;
     const deckTopMat = new THREE.MeshStandardMaterial({ map: deckTex, roughness: 0.3, metalness: 0.15 });
-    const deckBody = add(root, new RoundedBoxGeometry(2.74, 0.16, 0.86, 3, 0.05), bodyDark, [0, -0.04, 0.86]);
-    deckBody.rotation.x = 0.14;
-    const deckArt = add(root, new THREE.PlaneGeometry(2.6, 0.76), deckTopMat, [0, 0.045, 0.87]);
-    deckArt.rotation.x = -Math.PI / 2 + 0.14;
-
-    const playerX = [-1.02, -0.34, 0.34, 1.02];
-    const btnColors = ["#f5c518", "#ef3b39", "#2979ff"];
-    playerX.forEach((px, pIdx) => {
-      const stickX = px - 0.14;
-      add(root, new THREE.CylinderGeometry(0.08, 0.08, 0.025, 16), bodyDark, [stickX, 0.06, 0.88]);
-      add(root, new THREE.CylinderGeometry(0.024, 0.024, 0.2, 10), chrome, [stickX, 0.16, 0.88]);
-      add(root, new THREE.SphereGeometry(0.088, 18, 14), material(pColors[pIdx], 0.15, 0.18), [stickX, 0.28, 0.88]);
-      btnColors.forEach((bHex, bIdx) => {
-        add(
-          root,
-          new THREE.CylinderGeometry(0.042, 0.046, 0.045, 14),
-          material(bHex, 0.1, 0.22),
-          [px + 0.05 + bIdx * 0.105, 0.055, 0.94 - (bIdx % 2) * 0.09],
-        );
-      });
+    const deck = new THREE.Group();
+    root.add(deck);
+    deck.position.set(0, -0.015, 0.94);
+    deck.rotation.x = 0.16;
+    add(deck, new RoundedBoxGeometry(2.8, 0.2, 0.93, 2, 0.05), bodyDark, [0, -0.1, 0]);
+    add(deck, new RoundedBoxGeometry(2.81, 0.04, 0.94, 1, 0.015), trim, [0, -0.13, 0]);
+    add(deck, new THREE.PlaneGeometry(2.68, 0.82), deckTopMat, [0, 0.002, 0]).rotation.x = -Math.PI / 2;
+    pColors.forEach((color, i) => {
+      const x = (i - 1.5) * 0.67;
+      const plastic = material(color, 0.06, 0.2);
+      add(deck, new THREE.CylinderGeometry(0.09, 0.105, 0.03, 20), bodyDark, [x - 0.16, 0.017, 0]);
+      add(deck, new THREE.CylinderGeometry(0.025, 0.025, 0.21, 12), chrome, [x - 0.16, 0.13, 0]);
+      add(deck, new THREE.SphereGeometry(0.09, 16, 12), plastic, [x - 0.16, 0.255, 0]);
+      for (const [dx, z] of [[0.05, 0.04], [0.19, -0.035], [0.21, 0.12]]) {
+        add(deck, new THREE.CylinderGeometry(0.067, 0.073, 0.025, 16), bodyDark, [x + dx, 0.015, z]);
+        add(deck, new THREE.CylinderGeometry(0.052, 0.055, 0.04, 16), plastic, [x + dx, 0.04, z]);
+      }
     });
 
     // Lower front riser stripe + detailed coin door
-    add(root, new THREE.BoxGeometry(1.94, 0.14, 0.04), trim, [0, -1.84, 0.86]);
+    add(root, new RoundedBoxGeometry(2.19, 0.16, 1.83, 1, 0.03), bodyDark, [0, -2.06, -0.04]);
+    for (const [i, color] of ["#ff5021", "#ffb429", "#37cbff"].entries()) {
+      add(root, new THREE.BoxGeometry(2.08, 0.045, 0.018), material(color), [0, -1.74 - i * 0.065, 0.87]);
+    }
     add(root, new RoundedBoxGeometry(1.06, 0.92, 0.09, 2, 0.03), bodyDark, [0, -1.08, 0.86]);
     add(root, new THREE.BoxGeometry(0.94, 0.8, 0.04), material("#1e2436", 0.45, 0.35), [0, -1.08, 0.9]);
     const coinSlot = new THREE.MeshStandardMaterial({
@@ -438,13 +467,15 @@ async function buildRoot(id: string) {
       roughness: 0.25,
     });
     for (const cx of [-0.22, 0.22]) {
+      add(root, new RoundedBoxGeometry(0.25, 0.32, 0.055, 1, 0.02), bodyDark, [cx, -0.92, 0.91]);
+      add(root, new THREE.BoxGeometry(0.035, 0.155, 0.012), bodyDark, [cx, -0.92, 0.956]);
       add(root, new THREE.BoxGeometry(0.18, 0.24, 0.05), coinSlot, [cx, -0.92, 0.93]);
       add(root, new THREE.BoxGeometry(0.18, 0.14, 0.05), bodyDark, [cx, -1.24, 0.93]);
     }
     const lock = add(root, new THREE.CylinderGeometry(0.045, 0.045, 0.04, 14), chrome, [0, -0.78, 0.93]);
     lock.rotation.x = Math.PI / 2;
 
-    root.rotation.set(-0.08, -0.34, -0.03);
+    root.rotation.set(0.24, -0.54, 0);
   }
   return root;
 }
