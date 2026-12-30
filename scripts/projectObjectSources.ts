@@ -381,11 +381,15 @@ async function buildRoot(id: string) {
     const botRetainer = add(root, new THREE.BoxGeometry(2.06, 0.04, 0.04), chrome, [0, 1.58, 1.03]);
     botRetainer.rotation.x = -0.34;
 
-    // Angled speaker panel under marquee
-    const speakerPanel = add(root, new THREE.BoxGeometry(1.96, 0.06, 0.42), bodyDark, [0, 1.46, 0.68]);
-    speakerPanel.rotation.x = 0.28;
+    // Mount the speakers directly on the beveled underside of the marquee.
+    const [rearZ, rearY] = profilePts[6];
+    const [frontZ, frontY] = profilePts[7];
+    const underside = new THREE.Group();
+    underside.rotation.x = -Math.atan2(frontY - rearY, frontZ - rearZ);
+    underside.position.set(0, (rearY + frontY) / 2, (rearZ + frontZ) / 2);
+    root.add(underside);
     for (const sx of [-0.52, 0.52]) {
-      add(root, new THREE.CylinderGeometry(0.11, 0.11, 0.03, 20), material("#2b334f", 0.4, 0.5), [sx, 1.44, 0.7]);
+      add(underside, new THREE.CylinderGeometry(0.11, 0.11, 0.03, 20), material("#2b334f", 0.4, 0.5), [sx, -0.03, 0]);
     }
 
     // Recessed CRT bezel + bright Insert Coin boot screen
